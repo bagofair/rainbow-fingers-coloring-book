@@ -7,7 +7,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FFFFFF" />
-  <link rel="manifest" href="manifest.json" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="manifest" href="./manifest.json?v=1.4.0" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=1.4.0" />
   <title>Rainbow Fingers — Kids Coloring Book</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -416,6 +420,7 @@
 
     .paper-board canvas,
     .paper-board img.outline-layer,
+    .paper-board canvas.sticker-layer,
     .paper-board canvas.cursor-layer {
       position: absolute;
       inset: 0;
@@ -424,13 +429,31 @@
       display: block;
     }
 
+    #paint-canvas { z-index: 1; }
+
     .paper-board img.outline-layer {
       pointer-events: none;
       object-fit: contain;
       object-position: center center;
     }
 
+    #outline-img { z-index: 2; }
+
+    .paper-board canvas.sticker-layer {
+      pointer-events: none;
+    }
+
+    #sticker-canvas {
+      z-index: 3;
+      pointer-events: none;
+    }
+
     .paper-board canvas.cursor-layer {
+      pointer-events: none;
+    }
+
+    #cursor-canvas {
+      z-index: 4;
       pointer-events: none;
     }
 
@@ -757,6 +780,162 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: #F1F5F9;
+      color: #475569;
+      border: 2px solid #E2E8F0;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .install-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 3px solid #2563EB;
+      background: #3B82F6;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 4px 0 #1D4ED8, 0 8px 16px rgba(37, 99, 235, 0.22);
+      transition: transform 130ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 130ms ease, opacity 130ms ease;
+    }
+    .install-btn:active {
+      transform: translateY(3px) scale(0.96);
+      box-shadow: 0 1px 0 #1D4ED8;
+    }
+    .install-btn.is-hidden {
+      display: none;
+    }
+
+    .rf-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .rf-modal-backdrop.is-hidden {
+      display: none;
+    }
+
+    .rf-modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #FFFFFF;
+      border: 4px solid #E2E8F0;
+      border-radius: 28px;
+      padding: 24px 22px 20px;
+      text-align: center;
+      box-shadow: 0 10px 0 rgba(15, 23, 42, 0.08), 0 24px 48px rgba(15, 23, 42, 0.26);
+      animation: modalPop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .rf-modal-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      background: linear-gradient(135deg, #FEF08A, #FBCFE8, #BFDBFE);
+      box-shadow: 0 5px 0 rgba(37, 99, 235, 0.16);
+    }
+
+    .rf-modal-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #0F172A;
+      line-height: 1.2;
+    }
+
+    .rf-modal-text {
+      margin: 0 0 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .rf-modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rf-btn-update {
+      width: 100%;
+      height: 52px;
+      border-radius: 18px;
+      border: 3px solid #16A34A;
+      background: #22C55E;
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #15803D, 0 10px 20px rgba(34, 197, 94, 0.25);
+      transition: transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 120ms ease;
+    }
+    .rf-btn-update:active:not(:disabled) {
+      transform: translateY(3px) scale(0.97);
+      box-shadow: 0 2px 0 #15803D;
+    }
+    .rf-btn-update:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .rf-btn-later {
+      width: 100%;
+      height: 40px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: #64748B;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .rf-btn-later:hover {
+      background: #F1F5F9;
+      color: #334155;
+    }
+
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.88) translateY(12px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
     @keyframes wiggle {
       0%, 100% { transform: rotate(0deg); }
       25% { transform: rotate(-6deg); }
@@ -778,6 +957,13 @@
             <h1 class="text-xl sm:text-2xl font-black leading-tight tracking-tight text-slate-800 truncate">Rainbow Fingers</h1>
             <p class="text-xs sm:text-sm font-bold text-slate-500 leading-tight truncate">☝️ Color &nbsp;·&nbsp; ✌️ Erase &nbsp;·&nbsp; ✨ Glitter &nbsp;·&nbsp; ⭐ Stickers</p>
           </div>
+        </div>
+        <div class="header-actions">
+          <button id="install-btn" type="button" class="install-btn is-hidden" aria-label="Install app">
+            <span aria-hidden="true">📲</span>
+            <span>Install</span>
+          </button>
+          <span id="app-version" class="version-badge" title="App version">v1.4.0</span>
         </div>
       </header>
 
@@ -837,6 +1023,7 @@
         <div id="paper-board" class="paper-board" aria-label="Coloring canvas. Use one finger to color or stamp stickers, and two fingers to erase.">
           <canvas id="paint-canvas"></canvas>
           <img id="outline-img" class="outline-layer" alt="Coloring outline" draggable="false" />
+          <canvas id="sticker-canvas" class="sticker-layer"></canvas>
           <canvas id="cursor-canvas" class="cursor-layer"></canvas>
         </div>
         <div id="gesture-hint" class="gesture-hint-overlay">
@@ -875,8 +1062,34 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- PWA Update Popup Modal -->
+  <div id="update-modal" class="rf-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="update-modal-title">
+    <div class="rf-modal-card">
+      <div class="rf-modal-icon" aria-hidden="true">🎉</div>
+      <h2 id="update-modal-title" class="rf-modal-title">New Update Ready!</h2>
+      <p id="update-modal-text" class="rf-modal-text">A fresh new version is ready to play!</p>
+      <div class="rf-modal-actions">
+        <button id="update-now-btn" type="button" class="rf-btn-update">Update Now</button>
+        <button id="update-later-btn" type="button" class="rf-btn-later">Later</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Safari Install Guide Modal -->
+  <div id="ios-install-modal" class="rf-modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+    <div class="rf-modal-card">
+      <div class="rf-modal-icon" aria-hidden="true">📲</div>
+      <h2 id="ios-install-title" class="rf-modal-title">Install Rainbow Fingers</h2>
+      <p class="rf-modal-text">Tap the <strong>Share</strong> button in Safari, then tap <strong>Add to Home Screen</strong>!</p>
+      <div class="rf-modal-actions">
+        <button id="ios-install-close-btn" type="button" class="rf-btn-update">Got It!</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
+      const APP_VERSION = '1.4.0';
       let LOGICAL_W = 800;
       let LOGICAL_H = 600;
       let SCALE = Math.min(window.devicePixelRatio || 1, 2);
@@ -934,6 +1147,8 @@
       const paintCanvas = document.getElementById('paint-canvas');
       const paintCtx = paintCanvas.getContext('2d', { willReadFrequently: true });
       const outlineImg = document.getElementById('outline-img');
+      const stickerCanvas = document.getElementById('sticker-canvas');
+      const stickerCtx = stickerCanvas.getContext('2d', { willReadFrequently: true });
       const cursorCanvas = document.getElementById('cursor-canvas');
       const cursorCtx = cursorCanvas.getContext('2d');
       const paletteEl = document.getElementById('palette');
@@ -957,6 +1172,10 @@
       paintCtx.lineCap = 'round';
       paintCtx.lineJoin = 'round';
 
+      stickerCanvas.width = LOGICAL_W * SCALE;
+      stickerCanvas.height = LOGICAL_H * SCALE;
+      stickerCtx.scale(SCALE, SCALE);
+
       cursorCanvas.width = LOGICAL_W * SCALE;
       cursorCanvas.height = LOGICAL_H * SCALE;
       cursorCtx.scale(SCALE, SCALE);
@@ -979,6 +1198,7 @@
       let inStudio = false;
 
       const pageArt = new Map();
+      const pageStickers = new Map();
       const pageDirty = new Map();
       const pageUndo = new Map();
       PAGES.forEach((p) => {
@@ -1020,19 +1240,32 @@
         const targetW = Math.floor(cssW * newScale);
         const targetH = Math.floor(cssH * newScale);
 
-        if (paintCanvas.width === targetW && paintCanvas.height === targetH && SCALE === newScale) {
+        if (
+          paintCanvas.width === targetW &&
+          paintCanvas.height === targetH &&
+          stickerCanvas.width === targetW &&
+          stickerCanvas.height === targetH &&
+          SCALE === newScale
+        ) {
           LOGICAL_W = cssW;
           LOGICAL_H = cssH;
           return;
         }
 
-        // Preserve any existing artwork when resizing/rotating
+        // Preserve any existing artwork and stickers when resizing/rotating
         let prevCanvas = null;
+        let prevStickerCanvas = null;
         if (paintCanvas.width > 0 && paintCanvas.height > 0 && pageDirty.get(currentPageId)) {
           prevCanvas = document.createElement('canvas');
           prevCanvas.width = paintCanvas.width;
           prevCanvas.height = paintCanvas.height;
           prevCanvas.getContext('2d').drawImage(paintCanvas, 0, 0);
+        }
+        if (stickerCanvas.width > 0 && stickerCanvas.height > 0 && pageDirty.get(currentPageId)) {
+          prevStickerCanvas = document.createElement('canvas');
+          prevStickerCanvas.width = stickerCanvas.width;
+          prevStickerCanvas.height = stickerCanvas.height;
+          prevStickerCanvas.getContext('2d').drawImage(stickerCanvas, 0, 0);
         }
 
         LOGICAL_W = cssW;
@@ -1045,6 +1278,10 @@
         paintCtx.lineCap = 'round';
         paintCtx.lineJoin = 'round';
 
+        stickerCanvas.width = targetW;
+        stickerCanvas.height = targetH;
+        stickerCtx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+
         cursorCanvas.width = targetW;
         cursorCanvas.height = targetH;
         cursorCtx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
@@ -1054,6 +1291,12 @@
           paintCtx.setTransform(1, 0, 0, 1, 0, 0);
           paintCtx.drawImage(prevCanvas, 0, 0, targetW, targetH);
           paintCtx.restore();
+        }
+        if (prevStickerCanvas) {
+          stickerCtx.save();
+          stickerCtx.setTransform(1, 0, 0, 1, 0, 0);
+          stickerCtx.drawImage(prevStickerCanvas, 0, 0, targetW, targetH);
+          stickerCtx.restore();
         }
       }
       window.addEventListener('resize', () => requestAnimationFrame(fitPaperBoard));
@@ -1082,17 +1325,20 @@
           card.type = 'button';
           card.className = 'page-card';
           const savedArt = pageDirty.get(page.id) ? pageArt.get(page.id) : null;
+          const savedStickers = pageDirty.get(page.id) ? pageStickers.get(page.id) : null;
+          const hasWork = Boolean(savedArt || savedStickers);
           const tagCls = getCategoryTagClass(page.category);
           const emoji = getCategoryEmoji(page.category);
 
           card.innerHTML = `
             <div class="card-thumb">
-              ${savedArt ? `<img src="${savedArt}" alt="" />` : ''}
-              <img src="${page.src}" alt="${page.label} coloring page" />
+              ${savedArt ? `<img src="${savedArt}" alt="" style="z-index:1;" />` : ''}
+              <img src="${page.src}" alt="${page.label} coloring page" style="z-index:2;" />
+              ${savedStickers ? `<img src="${savedStickers}" alt="" style="z-index:3;" />` : ''}
             </div>
             <div class="card-footer">
               <span class="card-title">${page.label}</span>
-              ${savedArt
+              ${hasWork
                 ? `<span class="card-tag tag-star">⭐ Play</span>`
                 : `<span class="card-tag ${tagCls}">${emoji}</span>`}
             </div>
@@ -1129,6 +1375,11 @@
         paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
         paintCtx.restore();
 
+        stickerCtx.save();
+        stickerCtx.setTransform(1, 0, 0, 1, 0, 0);
+        stickerCtx.clearRect(0, 0, stickerCanvas.width, stickerCanvas.height);
+        stickerCtx.restore();
+
         const saved = pageArt.get(pageId);
         if (saved && pageDirty.get(pageId)) {
           const img = new Image();
@@ -1140,6 +1391,19 @@
             paintCtx.restore();
           };
           img.src = saved;
+        }
+
+        const savedStickers = pageStickers.get(pageId);
+        if (savedStickers && pageDirty.get(pageId)) {
+          const sImg = new Image();
+          sImg.onload = () => {
+            if (currentPageId !== pageId) return;
+            stickerCtx.save();
+            stickerCtx.setTransform(1, 0, 0, 1, 0, 0);
+            stickerCtx.drawImage(sImg, 0, 0, stickerCanvas.width, stickerCanvas.height);
+            stickerCtx.restore();
+          };
+          sImg.src = savedStickers;
         }
 
         inStudio = true;
@@ -1316,16 +1580,30 @@
       }
 
       function captureSnapshot() {
-        return paintCtx.getImageData(0, 0, paintCanvas.width, paintCanvas.height);
+        return {
+          paint: paintCtx.getImageData(0, 0, paintCanvas.width, paintCanvas.height),
+          stickers: stickerCtx.getImageData(0, 0, stickerCanvas.width, stickerCanvas.height)
+        };
       }
 
-      function restoreSnapshot(imgData) {
-        if (!imgData) return;
-        paintCtx.save();
-        paintCtx.setTransform(1, 0, 0, 1, 0, 0);
-        paintCtx.globalCompositeOperation = 'source-over';
-        paintCtx.putImageData(imgData, 0, 0);
-        paintCtx.restore();
+      function restoreSnapshot(snap) {
+        if (!snap) return;
+        if (snap.paint) {
+          if (snap.paint.width !== paintCanvas.width || snap.paint.height !== paintCanvas.height) return;
+          paintCtx.save();
+          paintCtx.setTransform(1, 0, 0, 1, 0, 0);
+          paintCtx.globalCompositeOperation = 'source-over';
+          paintCtx.putImageData(snap.paint, 0, 0);
+          paintCtx.restore();
+        }
+        if (snap.stickers) {
+          if (snap.stickers.width !== stickerCanvas.width || snap.stickers.height !== stickerCanvas.height) return;
+          stickerCtx.save();
+          stickerCtx.setTransform(1, 0, 0, 1, 0, 0);
+          stickerCtx.globalCompositeOperation = 'source-over';
+          stickerCtx.putImageData(snap.stickers, 0, 0);
+          stickerCtx.restore();
+        }
       }
 
       function pushUndoSnapshot(snapshot) {
@@ -1339,6 +1617,7 @@
       function saveCurrentPageToMemory() {
         try {
           pageArt.set(currentPageId, paintCanvas.toDataURL('image/png'));
+          pageStickers.set(currentPageId, stickerCanvas.toDataURL('image/png'));
         } catch (_) {}
       }
 
@@ -1346,55 +1625,91 @@
         const img = stickerImages.get(currentStickerId);
         if (!img || !img.complete) return;
         const size = getStickerStampSize();
-        paintCtx.save();
-        paintCtx.globalCompositeOperation = 'source-over';
-        paintCtx.drawImage(img, point.x - size / 2, point.y - size / 2, size, size);
-        paintCtx.restore();
+        stickerCtx.save();
+        stickerCtx.globalCompositeOperation = 'source-over';
+        stickerCtx.drawImage(img, point.x - size / 2, point.y - size / 2, size, size);
+        stickerCtx.restore();
         pageDirty.set(currentPageId, true);
         strokeChanged = true;
       }
 
       function drawDot(point, isErase) {
-        paintCtx.save();
-        paintCtx.lineCap = 'round';
-        paintCtx.lineJoin = 'round';
         if (isErase) {
+          const r = getEraserWidth() / 2;
+          paintCtx.save();
+          paintCtx.lineCap = 'round';
+          paintCtx.lineJoin = 'round';
           paintCtx.globalCompositeOperation = 'destination-out';
           paintCtx.fillStyle = 'rgba(0,0,0,1)';
           paintCtx.beginPath();
-          paintCtx.arc(point.x, point.y, getEraserWidth() / 2, 0, Math.PI * 2);
+          paintCtx.arc(point.x, point.y, r, 0, Math.PI * 2);
           paintCtx.fill();
+          paintCtx.restore();
+
+          stickerCtx.save();
+          stickerCtx.lineCap = 'round';
+          stickerCtx.lineJoin = 'round';
+          stickerCtx.globalCompositeOperation = 'destination-out';
+          stickerCtx.fillStyle = 'rgba(0,0,0,1)';
+          stickerCtx.beginPath();
+          stickerCtx.arc(point.x, point.y, r, 0, Math.PI * 2);
+          stickerCtx.fill();
+          stickerCtx.restore();
         } else {
+          paintCtx.save();
+          paintCtx.lineCap = 'round';
+          paintCtx.lineJoin = 'round';
           paintCtx.globalCompositeOperation = 'source-over';
           paintCtx.fillStyle = getActivePaintStyle();
           paintCtx.beginPath();
           paintCtx.arc(point.x, point.y, currentBrushSize / 2, 0, Math.PI * 2);
           paintCtx.fill();
+          paintCtx.restore();
           pageDirty.set(currentPageId, true);
         }
-        paintCtx.restore();
         strokeChanged = true;
       }
 
       function drawSegment(from, to, isErase) {
-        paintCtx.save();
-        paintCtx.lineCap = 'round';
-        paintCtx.lineJoin = 'round';
         if (isErase) {
+          const w = getEraserWidth();
+          paintCtx.save();
+          paintCtx.lineCap = 'round';
+          paintCtx.lineJoin = 'round';
           paintCtx.globalCompositeOperation = 'destination-out';
           paintCtx.strokeStyle = 'rgba(0,0,0,1)';
-          paintCtx.lineWidth = getEraserWidth();
+          paintCtx.lineWidth = w;
+          paintCtx.beginPath();
+          paintCtx.moveTo(from.x, from.y);
+          paintCtx.lineTo(to.x, to.y);
+          paintCtx.stroke();
+          paintCtx.restore();
+
+          stickerCtx.save();
+          stickerCtx.lineCap = 'round';
+          stickerCtx.lineJoin = 'round';
+          stickerCtx.globalCompositeOperation = 'destination-out';
+          stickerCtx.strokeStyle = 'rgba(0,0,0,1)';
+          stickerCtx.lineWidth = w;
+          stickerCtx.beginPath();
+          stickerCtx.moveTo(from.x, from.y);
+          stickerCtx.lineTo(to.x, to.y);
+          stickerCtx.stroke();
+          stickerCtx.restore();
         } else {
+          paintCtx.save();
+          paintCtx.lineCap = 'round';
+          paintCtx.lineJoin = 'round';
           paintCtx.globalCompositeOperation = 'source-over';
           paintCtx.strokeStyle = getActivePaintStyle();
           paintCtx.lineWidth = currentBrushSize;
+          paintCtx.beginPath();
+          paintCtx.moveTo(from.x, from.y);
+          paintCtx.lineTo(to.x, to.y);
+          paintCtx.stroke();
+          paintCtx.restore();
           pageDirty.set(currentPageId, true);
         }
-        paintCtx.beginPath();
-        paintCtx.moveTo(from.x, from.y);
-        paintCtx.lineTo(to.x, to.y);
-        paintCtx.stroke();
-        paintCtx.restore();
         strokeChanged = true;
       }
 
@@ -1710,6 +2025,10 @@
         paintCtx.setTransform(1, 0, 0, 1, 0, 0);
         paintCtx.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
         paintCtx.restore();
+        stickerCtx.save();
+        stickerCtx.setTransform(1, 0, 0, 1, 0, 0);
+        stickerCtx.clearRect(0, 0, stickerCanvas.width, stickerCanvas.height);
+        stickerCtx.restore();
         pageDirty.set(currentPageId, false);
         saveCurrentPageToMemory();
         resetClearArm();
@@ -1728,6 +2047,8 @@
         ex.drawImage(paintCanvas, 0, 0);
 
         const finish = () => {
+          // Always draw stickers on the very top layer above coloring & outlines
+          ex.drawImage(stickerCanvas, 0, 0);
           const link = document.createElement('a');
           link.download = `rainbow-fingers-${page.id}.png`;
           link.href = exportCanvas.toDataURL('image/png');
@@ -1763,6 +2084,262 @@
         sizeBtns.forEach((btn) => btn.classList.toggle('active', Number(btn.dataset.size) === size));
       }
       sizeBtns.forEach((btn) => btn.addEventListener('click', () => selectBrushSize(Number(btn.dataset.size))));
+
+      // ══════════════════════════════════════════════════
+      // VERSION NUMBER, AUTO CACHE CLEAR & PWA UPDATES
+      // ══════════════════════════════════════════════════
+      const appVersionEl = document.getElementById('app-version');
+      const installBtn = document.getElementById('install-btn');
+      const updateModal = document.getElementById('update-modal');
+      const updateModalText = document.getElementById('update-modal-text');
+      const updateNowBtn = document.getElementById('update-now-btn');
+      const updateLaterBtn = document.getElementById('update-later-btn');
+      const iosInstallModal = document.getElementById('ios-install-modal');
+      const iosInstallCloseBtn = document.getElementById('ios-install-close-btn');
+
+      if (appVersionEl) {
+        appVersionEl.textContent = `v${APP_VERSION}`;
+      }
+
+      async function clearAllCaches() {
+        try {
+          if ('caches' in window && window.caches && typeof window.caches.keys === 'function') {
+            const keys = await window.caches.keys();
+            await Promise.all(keys.map((key) => window.caches.delete(key)));
+          }
+        } catch (_) {}
+      }
+
+      // Clear stale caches whenever APP_VERSION changes from previously stored version
+      try {
+        const storedVersion = localStorage.getItem('rf_app_version');
+        if (storedVersion && storedVersion !== APP_VERSION) {
+          clearAllCaches();
+        }
+        localStorage.setItem('rf_app_version', APP_VERSION);
+      } catch (_) {}
+
+      // PWA Install Button + beforeinstallprompt + iOS Safari fallback
+      let deferredInstallPrompt = null;
+
+      function isRunningStandalone() {
+        try {
+          return (
+            window.matchMedia('(display-mode: standalone)').matches ||
+            window.matchMedia('(display-mode: fullscreen)').matches ||
+            window.navigator.standalone === true
+          );
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function isIOSSafari() {
+        const ua = window.navigator.userAgent || '';
+        const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        return isIOS && !isRunningStandalone();
+      }
+
+      function updateInstallButtonUI() {
+        if (!installBtn) return;
+        if (isRunningStandalone()) {
+          installBtn.classList.add('is-hidden');
+        } else {
+          installBtn.classList.remove('is-hidden');
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateInstallButtonUI();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.add('is-hidden');
+        showToast('🎉 App installed!');
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            try {
+              deferredInstallPrompt.prompt();
+              const choice = await deferredInstallPrompt.userChoice;
+              deferredInstallPrompt = null;
+              if (choice && choice.outcome === 'accepted') {
+                installBtn.classList.add('is-hidden');
+              }
+            } catch (_) {}
+            return;
+          }
+          if (isIOSSafari() && iosInstallModal) {
+            iosInstallModal.classList.remove('is-hidden');
+            return;
+          }
+          showToast('Tap Share / Menu → Add to Home Screen!');
+        });
+      }
+
+      if (iosInstallCloseBtn && iosInstallModal) {
+        iosInstallCloseBtn.addEventListener('click', () => {
+          iosInstallModal.classList.add('is-hidden');
+        });
+        iosInstallModal.addEventListener('click', (e) => {
+          if (e.target === iosInstallModal) iosInstallModal.classList.add('is-hidden');
+        });
+      }
+
+      updateInstallButtonUI();
+
+      // Update Popup Modal & Hard Refresh Logic
+      let swRegistration = null;
+      let waitingWorker = null;
+      let pendingUpdateVersion = null;
+      let shouldReloadOnControllerChange = false;
+      let hasReloadedForUpdate = false;
+
+      function buildCacheBustedUrl(targetVersion) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('v', targetVersion || APP_VERSION);
+        url.searchParams.set('t', String(Date.now()));
+        return url.toString();
+      }
+
+      function hardReloadWithVersion(targetVersion) {
+        if (hasReloadedForUpdate) return;
+        hasReloadedForUpdate = true;
+        try {
+          sessionStorage.setItem('rf_reloaded_for', targetVersion || APP_VERSION);
+        } catch (_) {}
+        window.location.replace(buildCacheBustedUrl(targetVersion));
+      }
+
+      function showUpdateModal(newVersion) {
+        if (!updateModal) return;
+        pendingUpdateVersion = newVersion || pendingUpdateVersion || APP_VERSION;
+        if (updateModalText) {
+          updateModalText.textContent = newVersion
+            ? `Version ${newVersion} is ready to play!`
+            : 'A fresh new version is ready to play!';
+        }
+        updateModal.classList.remove('is-hidden');
+      }
+
+      function hideUpdateModal() {
+        if (updateModal) updateModal.classList.add('is-hidden');
+      }
+
+      if (updateLaterBtn) {
+        updateLaterBtn.addEventListener('click', hideUpdateModal);
+      }
+
+      if (updateNowBtn) {
+        updateNowBtn.addEventListener('click', async () => {
+          updateNowBtn.disabled = true;
+          updateNowBtn.textContent = 'Updating...';
+          const targetVer = pendingUpdateVersion || APP_VERSION;
+          try {
+            sessionStorage.setItem('rf_reloaded_for', targetVer);
+          } catch (_) {}
+
+          await clearAllCaches();
+
+          const worker = waitingWorker || (swRegistration && swRegistration.waiting);
+          if (worker) {
+            shouldReloadOnControllerChange = true;
+            try {
+              worker.postMessage({ type: 'SKIP_WAITING' });
+            } catch (_) {}
+            setTimeout(() => hardReloadWithVersion(targetVer), 1200);
+            return;
+          }
+
+          if (swRegistration && typeof swRegistration.update === 'function') {
+            try {
+              await swRegistration.update();
+            } catch (_) {}
+          }
+          hardReloadWithVersion(targetVer);
+        });
+      }
+
+      // Check version.json with cache: 'no-store' (guarded against reload loops)
+      async function checkRemoteVersion() {
+        if (location.protocol === 'file:') return;
+        try {
+          const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.version && data.version !== APP_VERSION) {
+            let reloadedFor = null;
+            try {
+              reloadedFor = sessionStorage.getItem('rf_reloaded_for');
+            } catch (_) {}
+            if (reloadedFor !== data.version) {
+              showUpdateModal(data.version);
+            }
+          }
+        } catch (_) {}
+      }
+
+      // Register Service Worker on HTTPS or localhost
+      if (
+        'serviceWorker' in navigator &&
+        (location.protocol === 'https:' || location.hostname === 'localhost')
+      ) {
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (shouldReloadOnControllerChange) {
+            hardReloadWithVersion(pendingUpdateVersion || APP_VERSION);
+          }
+        });
+
+        window.addEventListener('load', async () => {
+          try {
+            const reg = await navigator.serviceWorker.register(`./sw.js?v=${APP_VERSION}`, {
+              updateViaCache: 'none'
+            });
+            swRegistration = reg;
+
+            if (reg.waiting) {
+              waitingWorker = reg.waiting;
+              showUpdateModal(pendingUpdateVersion);
+            }
+
+            reg.addEventListener('updatefound', () => {
+              const newWorker = reg.installing;
+              if (!newWorker) return;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  waitingWorker = newWorker;
+                  showUpdateModal(pendingUpdateVersion);
+                }
+              });
+            });
+
+            reg.update().catch(() => {});
+          } catch (_) {}
+        });
+
+        setInterval(() => {
+          if (swRegistration && typeof swRegistration.update === 'function') {
+            swRegistration.update().catch(() => {});
+          }
+          checkRemoteVersion();
+        }, 30 * 60 * 1000);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkRemoteVersion();
+          if (swRegistration && typeof swRegistration.update === 'function') {
+            swRegistration.update().catch(() => {});
+          }
+        }
+      });
+
+      checkRemoteVersion();
 
       updateBrushDotTint(currentColor);
       renderDrawer();
