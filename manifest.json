@@ -1,7 +1,7 @@
 {
   "name": "Rainbow Fingers — Kids Coloring Book",
   "short_name": "Rainbow Fingers",
-  "start_url": "./?v=1.4.0",
+  "start_url": "./?v=1.5.0",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",

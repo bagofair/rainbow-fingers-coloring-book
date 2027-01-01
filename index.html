@@ -10,8 +10,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <link rel="manifest" href="./manifest.json?v=1.4.0" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=1.4.0" />
+  <link rel="manifest" href="./manifest.json?v=1.5.0" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=1.5.0" />
   <title>Rainbow Fingers — Kids Coloring Book</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -941,6 +941,80 @@
       25% { transform: rotate(-6deg); }
       75% { transform: rotate(6deg); }
     }
+
+    /* ── Kid Lock Button & Hold Progress Ring ── */
+    .btn-lock {
+      position: relative;
+      background: #F1F5F9;
+      color: #475569;
+      border-color: #CBD5E1;
+      box-shadow: 0 4px 0 #CBD5E1;
+      overflow: visible;
+    }
+    .btn-lock.is-locked {
+      background: #F59E0B;
+      color: #FFFFFF;
+      border-color: #D97706;
+      box-shadow: 0 4px 0 #B45309;
+    }
+    .btn-lock.is-holding {
+      transform: scale(1.06);
+    }
+    .lock-progress-ring {
+      position: absolute;
+      inset: -6px;
+      width: calc(100% + 12px);
+      height: calc(100% + 12px);
+      transform: rotate(-90deg);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 120ms ease;
+    }
+    .btn-lock.is-holding .lock-progress-ring {
+      opacity: 1;
+    }
+    .lock-progress-ring circle {
+      fill: none;
+      stroke: #0F172A;
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 163.36;
+      stroke-dashoffset: 163.36;
+    }
+    #studio-view.kid-locked .btn-home,
+    #studio-view.kid-locked .btn-clear,
+    #studio-view.kid-locked .btn-save {
+      opacity: 0.4;
+      filter: grayscale(0.25);
+    }
+    #studio-view.kid-locked .lock-shake {
+      animation: wiggle 280ms ease-in-out 2;
+    }
+    .lock-banner {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: rgba(245, 158, 11, 0.92);
+      color: #FFFFFF;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      pointer-events: none;
+      z-index: 22;
+      box-shadow: 0 4px 10px rgba(180, 83, 9, 0.25);
+      white-space: nowrap;
+    }
+    #studio-view.kid-locked .lock-banner {
+      display: inline-flex;
+    }
+    body.kid-lock-active {
+      overscroll-behavior: none;
+      touch-action: none;
+    }
   </style>
 </head>
 <body>
@@ -963,7 +1037,7 @@
             <span aria-hidden="true">📲</span>
             <span>Install</span>
           </button>
-          <span id="app-version" class="version-badge" title="App version">v1.4.0</span>
+          <span id="app-version" class="version-badge" title="App version">v1.5.0</span>
         </div>
       </header>
 
@@ -997,6 +1071,14 @@
             <span id="mode-emoji" aria-hidden="true">☝️</span>
             <span id="mode-text" class="btn-tiny">Color</span>
           </button>
+
+          <button id="lock-btn" type="button" class="toy-btn btn-lock" title="Kid Lock — hold 2 seconds to unlock" aria-label="Kid Lock">
+            <svg class="lock-progress-ring" viewBox="0 0 60 60" aria-hidden="true">
+              <circle id="lock-ring-circle" cx="30" cy="30" r="26" />
+            </svg>
+            <span id="lock-emoji" aria-hidden="true">🔓</span>
+            <span id="lock-label" class="btn-tiny">Lock</span>
+          </button>
         </div>
 
         <div class="rail-group">
@@ -1020,6 +1102,7 @@
       <!-- Center Full White Canvas -->
       <main class="canvas-stage" id="canvas-stage">
         <div id="rotate-pill" class="rotate-pill show-tip">📱 Turn sideways for big paper!</div>
+        <div class="lock-banner" aria-hidden="true">🔒 Hold lock 2s to unlock</div>
         <div id="paper-board" class="paper-board" aria-label="Coloring canvas. Use one finger to color or stamp stickers, and two fingers to erase.">
           <canvas id="paint-canvas"></canvas>
           <img id="outline-img" class="outline-layer" alt="Coloring outline" draggable="false" />
@@ -1089,7 +1172,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '1.4.0';
+      const APP_VERSION = '1.5.0';
       let LOGICAL_W = 800;
       let LOGICAL_H = 600;
       let SCALE = Math.min(window.devicePixelRatio || 1, 2);
@@ -1421,6 +1504,7 @@
       }
 
       function openGallery() {
+        if (kidLocked) setKidLock(false);
         saveCurrentPageToMemory();
         inStudio = false;
         studioView.classList.add('is-hidden');
@@ -1430,7 +1514,7 @@
         renderGallery();
       }
 
-      backBtn.addEventListener('click', openGallery);
+      backBtn.addEventListener('click', () => { if (!guardWhenLocked(backBtn)) openGallery(); });
 
       // Build right-rail drawer contents for current tab
       function renderDrawer() {
@@ -2012,6 +2096,7 @@
       }
 
       clearBtn.addEventListener('click', () => {
+        if (guardWhenLocked(clearBtn)) return;
         if (!isClearArmed) {
           isClearArmed = true;
           clearBtn.classList.add('danger-arm');
@@ -2036,6 +2121,7 @@
       });
 
       saveBtn.addEventListener('click', () => {
+        if (guardWhenLocked(saveBtn)) return;
         const page = PAGES.find((p) => p.id === currentPageId) || PAGES[0];
         const exportCanvas = document.createElement('canvas');
         exportCanvas.width = paintCanvas.width;
@@ -2343,6 +2429,216 @@
 
       updateBrushDotTint(currentColor);
       renderDrawer();
+
+      // ──────────────────────────────────────────────
+      // KID LOCK MODE (prevents accidental exits/clears)
+      // ──────────────────────────────────────────────
+      const lockBtn = document.getElementById('lock-btn');
+      const lockEmoji = document.getElementById('lock-emoji');
+      const lockLabel = document.getElementById('lock-label');
+      const lockRingCircle = document.getElementById('lock-ring-circle');
+      const LOCK_HOLD_MS = 2000;
+      const RING_CIRCUMFERENCE = 163.36;
+
+      let kidLocked = false;
+      let wakeLockSentinel = null;
+      let enteredFullscreenByLock = false;
+      let lockHoldTimer = null;
+      let lockHoldRaf = null;
+      let lockHoldStart = 0;
+
+      function nudgeLockedButton(btn) {
+        if (btn) {
+          btn.classList.remove('lock-shake');
+          void btn.offsetWidth;
+          btn.classList.add('lock-shake');
+          setTimeout(() => btn.classList.remove('lock-shake'), 600);
+        }
+        showToast('🔒 Locked! Hold 🔒 for 2s to unlock');
+      }
+
+      function guardWhenLocked(btn) {
+        if (kidLocked) {
+          nudgeLockedButton(btn);
+          return true;
+        }
+        return false;
+      }
+
+      async function acquireWakeLock() {
+        try {
+          if ('wakeLock' in navigator && document.visibilityState === 'visible') {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+          }
+        } catch (_) {}
+      }
+
+      async function releaseWakeLock() {
+        try {
+          if (wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (_) {}
+      }
+
+      function enterFullscreenForLock() {
+        try {
+          const el = document.documentElement;
+          const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          if (!isFs) {
+            if (el.requestFullscreen) {
+              el.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+                enteredFullscreenByLock = true;
+                tryLockLandscape();
+              }).catch(() => {});
+            } else if (el.webkitRequestFullscreen) {
+              el.webkitRequestFullscreen();
+              enteredFullscreenByLock = true;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function exitFullscreenForLock() {
+        try {
+          if (enteredFullscreenByLock) {
+            enteredFullscreenByLock = false;
+            if (document.fullscreenElement && document.exitFullscreen) {
+              document.exitFullscreen().catch(() => {});
+            } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            }
+          }
+        } catch (_) {}
+      }
+
+      function pushLockHistoryGuard() {
+        try {
+          if (!history.state || !history.state.kidLock) {
+            history.pushState({ kidLock: true }, '', location.href);
+          }
+        } catch (_) {}
+      }
+
+      function setKidLock(enabled) {
+        kidLocked = enabled;
+        studioView.classList.toggle('kid-locked', kidLocked);
+        document.body.classList.toggle('kid-lock-active', kidLocked);
+        lockBtn.classList.toggle('is-locked', kidLocked);
+        lockBtn.setAttribute('aria-pressed', kidLocked ? 'true' : 'false');
+        lockEmoji.textContent = kidLocked ? '🔒' : '🔓';
+        lockLabel.textContent = kidLocked ? 'Hold' : 'Lock';
+
+        if (kidLocked) {
+          resetClearArm();
+          pushLockHistoryGuard();
+          enterFullscreenForLock();
+          acquireWakeLock();
+          showToast('🔒 Kid Lock ON! Hold 🔒 2s to unlock');
+        } else {
+          releaseWakeLock();
+          exitFullscreenForLock();
+          showToast('🔓 Unlocked!');
+        }
+      }
+
+      function resetLockHold() {
+        if (lockHoldTimer) {
+          clearTimeout(lockHoldTimer);
+          lockHoldTimer = null;
+        }
+        if (lockHoldRaf) {
+          cancelAnimationFrame(lockHoldRaf);
+          lockHoldRaf = null;
+        }
+        lockBtn.classList.remove('is-holding');
+        lockRingCircle.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+      }
+
+      function startUnlockHold() {
+        if (!kidLocked) return;
+        resetLockHold();
+        lockHoldStart = performance.now();
+        lockBtn.classList.add('is-holding');
+
+        const tick = (now) => {
+          const elapsed = now - lockHoldStart;
+          const pct = Math.min(1, elapsed / LOCK_HOLD_MS);
+          lockRingCircle.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - pct));
+          if (pct < 1 && lockHoldTimer) {
+            lockHoldRaf = requestAnimationFrame(tick);
+          }
+        };
+        lockHoldRaf = requestAnimationFrame(tick);
+
+        lockHoldTimer = setTimeout(() => {
+          resetLockHold();
+          setKidLock(false);
+        }, LOCK_HOLD_MS);
+      }
+
+      lockBtn.addEventListener('click', (e) => {
+        if (!kidLocked) {
+          setKidLock(true);
+        } else {
+          e.preventDefault();
+        }
+      });
+
+      lockBtn.addEventListener('touchstart', (e) => {
+        if (!kidLocked) return;
+        e.preventDefault();
+        startUnlockHold();
+      }, { passive: false });
+
+      lockBtn.addEventListener('touchend', () => {
+        if (lockHoldTimer) {
+          resetLockHold();
+          nudgeLockedButton(lockBtn);
+        }
+      });
+      lockBtn.addEventListener('touchcancel', resetLockHold);
+
+      lockBtn.addEventListener('mousedown', (e) => {
+        if (!kidLocked || e.button !== 0) return;
+        startUnlockHold();
+      });
+      window.addEventListener('mouseup', () => {
+        if (lockHoldTimer) {
+          resetLockHold();
+          nudgeLockedButton(lockBtn);
+        }
+      });
+
+      // Block browser/Android Back button while locked
+      window.addEventListener('popstate', () => {
+        if (kidLocked && inStudio) {
+          pushLockHistoryGuard();
+          nudgeLockedButton(lockBtn);
+        }
+      });
+
+      // Warn on accidental tab close / refresh while locked
+      window.addEventListener('beforeunload', (e) => {
+        if (kidLocked && inStudio) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      // Re-acquire wake lock when returning to visible tab while locked
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && kidLocked && inStudio) {
+          acquireWakeLock();
+        }
+      });
+
+      // Guard Escape / pinch gestures while locked
+      document.addEventListener('gesturestart', (e) => {
+        if (kidLocked) e.preventDefault();
+      });
+
       renderGallery();
     })();
   </script>
