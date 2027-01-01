@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
-  "buildTime": "2027-01-01T13:06:00Z",
-  "notes": "Portrait layout with 1:1 square coloring pages and top palette bar"
+  "version": "1.7.0",
+  "buildTime": "2027-01-01T13:40:00Z",
+  "notes": "Portrait homepage, top menu, bottom swatches with OS nav padding"
 }

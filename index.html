@@ -10,8 +10,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <link rel="manifest" href="./manifest.json?v=1.6.0" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=1.6.0" />
+  <link rel="manifest" href="./manifest.json?v=1.7.0" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=1.7.0" />
   <title>Rainbow Fingers — Kids Coloring Book</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -1016,7 +1016,21 @@
       touch-action: none;
     }
 
-    /* ── Portrait-First 1:1 Square Coloring Layout (v1.6.0) ── */
+    /* ── Portrait Homepage & Studio: Top Menu, Center 1:1 Canvas, Bottom Swatches with OS Nav Clearance (v1.7.0) ── */
+    .gallery-inner {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .gallery-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px;
+    }
+
+    .gallery-scroll {
+      padding-bottom: max(68px, calc(env(safe-area-inset-bottom) + 48px));
+    }
+
     .card-thumb {
       aspect-ratio: 1 / 1;
     }
@@ -1025,18 +1039,19 @@
       padding:
         max(8px, env(safe-area-inset-top))
         max(8px, env(safe-area-inset-right))
-        max(26px, env(safe-area-inset-bottom))
+        max(68px, calc(env(safe-area-inset-bottom) + 48px))
         max(8px, env(safe-area-inset-left));
     }
 
     .studio-layout {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
       gap: 6px;
-      max-width: 720px;
+      max-width: 560px;
       margin: 0 auto;
     }
 
+    /* Menu bar at the TOP */
     .tool-rail {
       order: 1;
       flex-direction: row;
@@ -1061,16 +1076,34 @@
     }
     .toy-btn .btn-tiny { font-size: 9px; }
 
-    /* Palette sits cleanly ABOVE the coloring canvas so nothing clickable hugs the bottom edge! */
-    .paint-rail {
+    /* Center 1:1 square coloring canvas */
+    .canvas-stage {
       order: 2;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .paper-board {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      max-width: 100%;
+      max-height: 100%;
+      border: 2px solid #F1F5F9;
+      border-radius: 18px;
+    }
+
+    /* Swatch bar at the BOTTOM (cleared safely above OS floating nav buttons) */
+    .paint-rail {
+      order: 3;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-rows: auto auto;
       gap: 4px 8px;
-      padding: 4px 6px 8px;
-      border-top: none;
-      border-bottom: 2px solid #F1F5F9;
+      padding: 8px 6px 4px;
+      border-top: 2px solid #F1F5F9;
+      border-bottom: none;
       overflow: visible;
     }
 
@@ -1110,24 +1143,6 @@
     }
     .size-btn { width: 32px; height: 32px; }
 
-    .canvas-stage {
-      order: 3;
-      align-items: flex-start;
-      justify-content: center;
-      padding-top: 6px;
-      padding-bottom: 18px;
-    }
-
-    .paper-board {
-      width: 100%;
-      height: auto;
-      aspect-ratio: 1 / 1;
-      max-width: 100%;
-      max-height: 100%;
-      border: 2px solid #F1F5F9;
-      border-radius: 18px;
-    }
-
     /* Hide rotate-to-landscape tip completely */
     .rotate-pill,
     .rotate-pill.show-tip {
@@ -1155,7 +1170,7 @@
             <span aria-hidden="true">📲</span>
             <span>Install</span>
           </button>
-          <span id="app-version" class="version-badge" title="App version">v1.6.0</span>
+          <span id="app-version" class="version-badge" title="App version">v1.7.0</span>
         </div>
       </header>
 
@@ -1290,7 +1305,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '1.6.0';
+      const APP_VERSION = '1.7.0';
       let LOGICAL_W = 800;
       let LOGICAL_H = 600;
       let SCALE = Math.min(window.devicePixelRatio || 1, 2);
