@@ -1,4 +1,4 @@
-const CACHE_NAME = "rainbow-fingers-v1.7.1";
+const CACHE_NAME = "rainbow-fingers-v1.8.0";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
