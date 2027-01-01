@@ -10,8 +10,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <link rel="manifest" href="./manifest.json?v=1.7.0" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=1.7.0" />
+  <link rel="manifest" href="./manifest.json?v=1.7.1" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=1.7.1" />
   <title>Rainbow Fingers — Kids Coloring Book</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -269,7 +269,7 @@
     .tag-star { background: #DBEAFE; color: #1D4ED8; }
 
     /* ══════════════════════════════════════════════════ */
-    /* SCREEN 2: FULL WHITE LANDSCAPE COLORING STUDIO     */
+    /* SCREEN 2: FULL WHITE PORTRAIT COLORING STUDIO     */
     /* ══════════════════════════════════════════════════ */
     #studio-view {
       background: #FFFFFF;
@@ -1016,7 +1016,7 @@
       touch-action: none;
     }
 
-    /* ── Portrait Homepage & Studio: Top Menu, Center 1:1 Canvas, Bottom Swatches with OS Nav Clearance (v1.7.0) ── */
+    /* ── Portrait Homepage & Studio: Top Menu, Center 1:1 Canvas, Bottom Swatches with OS Nav Clearance (v1.7.1) ── */
     .gallery-inner {
       max-width: 560px;
       margin: 0 auto;
@@ -1170,7 +1170,7 @@
             <span aria-hidden="true">📲</span>
             <span>Install</span>
           </button>
-          <span id="app-version" class="version-badge" title="App version">v1.7.0</span>
+          <span id="app-version" class="version-badge" title="App version">v1.7.1</span>
         </div>
       </header>
 
@@ -1188,7 +1188,7 @@
   </section>
 
   <!-- ══════════════════════════════════════════════════ -->
-  <!-- SCREEN 2: FULL WHITE LANDSCAPE COLORING STUDIO     -->
+  <!-- SCREEN 2: FULL WHITE PORTRAIT COLORING STUDIO     -->
   <!-- ══════════════════════════════════════════════════ -->
   <section id="studio-view" class="view-screen is-hidden" aria-label="Coloring studio">
     <div class="studio-layout">
@@ -1305,7 +1305,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '1.7.0';
+      const APP_VERSION = '1.7.1';
       let LOGICAL_W = 800;
       let LOGICAL_H = 600;
       let SCALE = Math.min(window.devicePixelRatio || 1, 2);
@@ -1568,16 +1568,18 @@
         });
       });
 
-      function tryLockLandscape() {
+      function tryLockPortrait() {
         try {
           if (screen.orientation && typeof screen.orientation.lock === 'function') {
-            screen.orientation.lock('portrait').catch(() => {});
+            screen.orientation.lock('portrait-primary').catch(() => {
+              screen.orientation.lock('portrait').catch(() => {});
+            });
           }
         } catch (_) {}
       }
 
       function openStudio(pageId) {
-        tryLockLandscape();
+        tryLockPortrait();
         currentPageId = pageId;
         const page = PAGES.find((p) => p.id === pageId) || PAGES[0];
         outlineImg.src = page.src;
@@ -1633,6 +1635,7 @@
       }
 
       function openGallery() {
+        tryLockPortrait();
         if (kidLocked) setKidLock(false);
         saveCurrentPageToMemory();
         inStudio = false;
@@ -2547,6 +2550,7 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
+          tryLockPortrait();
           checkRemoteVersion();
           if (swRegistration && typeof swRegistration.update === 'function') {
             swRegistration.update().catch(() => {});
@@ -2554,6 +2558,7 @@
         }
       });
 
+      tryLockPortrait();
       checkRemoteVersion();
 
       updateBrushDotTint(currentColor);
@@ -2619,7 +2624,7 @@
             if (el.requestFullscreen) {
               el.requestFullscreen({ navigationUI: 'hide' }).then(() => {
                 enteredFullscreenByLock = true;
-                tryLockLandscape();
+                tryLockPortrait();
               }).catch(() => {});
             } else if (el.webkitRequestFullscreen) {
               el.webkitRequestFullscreen();
