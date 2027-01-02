@@ -10,8 +10,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <link rel="manifest" href="./manifest.json?v=1.8.0" />
-  <link rel="apple-touch-icon" href="./icon-192.png?v=1.8.0" />
+  <link rel="manifest" href="./manifest.json?v=1.9.0" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=1.9.0" />
   <title>Rainbow Fingers — Kids Coloring Book</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -942,7 +942,7 @@
       75% { transform: rotate(6deg); }
     }
 
-    /* ── Portrait Homepage & Studio: Top Menu, Center 1:1 Canvas, Bottom Swatches with OS Nav Clearance (v1.8.0) ── */
+    /* ── Portrait Homepage & Studio: Top Menu, Center 1:1 Canvas, Bottom Swatches with OS Nav Clearance (v1.9.0) ── */
     .gallery-inner {
       max-width: 560px;
       margin: 0 auto;
@@ -1075,7 +1075,7 @@
       display: none !important;
     }
 
-    /* ── v1.8.0: Single-row tabs + cycling pen button, full-width swatch row below ── */
+    /* ── v1.9.0: Single-row tabs + cycling pen button, full-width swatch row below ── */
     .paint-rail {
       order: 3;
       display: flex !important;
@@ -1159,7 +1159,7 @@
             <span aria-hidden="true">📲</span>
             <span>Install</span>
           </button>
-          <span id="app-version" class="version-badge" title="App version">v1.8.0</span>
+          <span id="app-version" class="version-badge" title="App version">v1.9.0</span>
         </div>
       </header>
 
@@ -1278,7 +1278,7 @@
 
   <script>
     (() => {
-      const APP_VERSION = '1.8.0';
+      const APP_VERSION = '1.9.0';
       let LOGICAL_W = 800;
       let LOGICAL_H = 600;
       let SCALE = Math.min(window.devicePixelRatio || 1, 2);
@@ -1804,8 +1804,18 @@
 
       function saveCurrentPageToMemory() {
         try {
-          pageArt.set(currentPageId, paintCanvas.toDataURL('image/png'));
-          pageStickers.set(currentPageId, stickerCanvas.toDataURL('image/png'));
+          const isDirty = !!pageDirty.get(currentPageId);
+          if (!isDirty) {
+            pageArt.delete(currentPageId);
+            pageStickers.delete(currentPageId);
+            persistPageToDB(currentPageId, '', '', false);
+            return;
+          }
+          const paintUrl = paintCanvas.toDataURL('image/png');
+          const stickersUrl = stickerCanvas.toDataURL('image/png');
+          pageArt.set(currentPageId, paintUrl);
+          pageStickers.set(currentPageId, stickersUrl);
+          persistPageToDB(currentPageId, paintUrl, stickersUrl, true);
         } catch (_) {}
       }
 
@@ -2549,7 +2559,102 @@
       updateBrushDotTint(currentColor);
       renderDrawer();
 
+
+      // ──────────────────────────────────────────────
+      // PERSISTENT AUTO-SAVE (IndexedDB)
+      // ──────────────────────────────────────────────
+      const DB_NAME = 'rf_coloring_db';
+      const DB_STORE = 'pages';
+      let dbPromise = null;
+
+      function openArtDB() {
+        if (dbPromise) return dbPromise;
+        if (!('indexedDB' in window)) return Promise.resolve(null);
+        dbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(DB_STORE)) {
+                db.createObjectStore(DB_STORE, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+        return dbPromise;
+      }
+
+      function persistPageToDB(pageId, paintUrl, stickersUrl, isDirty) {
+        openArtDB().then((db) => {
+          if (!db) return;
+          try {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            const store = tx.objectStore(DB_STORE);
+            if (!isDirty) {
+              store.delete(pageId);
+            } else {
+              store.put({
+                id: pageId,
+                paint: paintUrl || '',
+                stickers: stickersUrl || '',
+                dirty: true,
+                updatedAt: Date.now()
+              });
+            }
+          } catch (_) {}
+        });
+      }
+
+      function loadAllPagesFromDB() {
+        return openArtDB().then((db) => {
+          if (!db) return;
+          return new Promise((resolve) => {
+            try {
+              const tx = db.transaction(DB_STORE, 'readonly');
+              const store = tx.objectStore(DB_STORE);
+              const req = store.getAll();
+              req.onsuccess = () => {
+                const rows = req.result || [];
+                let restoredAny = false;
+                rows.forEach((row) => {
+                  if (row && row.id && row.dirty) {
+                    if (row.paint) pageArt.set(row.id, row.paint);
+                    if (row.stickers) pageStickers.set(row.id, row.stickers);
+                    pageDirty.set(row.id, true);
+                    restoredAny = true;
+                  }
+                });
+                if (restoredAny && !inStudio) {
+                  renderGallery();
+                }
+                resolve();
+              };
+              req.onerror = () => resolve();
+            } catch (_) {
+              resolve();
+            }
+          });
+        });
+      }
+
+      // Ensure active studio page is saved right before backgrounding/closing
+      window.addEventListener('pagehide', () => {
+        if (inStudio && pageDirty.get(currentPageId)) {
+          saveCurrentPageToMemory();
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && inStudio && pageDirty.get(currentPageId)) {
+          saveCurrentPageToMemory();
+        }
+      });
+
       renderGallery();
+      loadAllPagesFromDB();
     })();
   </script>
 </body>

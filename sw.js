@@ -1,4 +1,4 @@
-const CACHE_NAME = "rainbow-fingers-v1.8.0";
+const CACHE_NAME = "rainbow-fingers-v1.9.0";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -53,7 +53,7 @@ self.addEventListener("fetch", (event) => {
   const pathname = url.pathname;
 
   // Always bypass cache for version.json and sw.js.
-  if (pathname.endsWith("/version.json") || pathname.endsWith("/sw.js")) {
+  if (pathname.endsWith("/version.json") || pathname.endsWith("/sw.js") || pathname.endsWith("/manifest.json")) {
     event.respondWith(fetch(request, { cache: "no-store" }));
     return;
   }

@@ -1,5 +1,5 @@
 {
-  "version": "1.8.0",
-  "buildTime": "2027-01-01T14:08:00Z",
-  "notes": "Snow Princess, Rapunzel, Mermaid & Turtle pages, single pen-size cycle button, removed lock"
+  "version": "1.9.0",
+  "buildTime": "2027-01-02T00:30:00Z",
+  "notes": "Auto-save progress to device (IndexedDB) & fresh portrait PWA manifest"
 }
